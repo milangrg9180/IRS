@@ -117,24 +117,43 @@
               <h5 class="mb-0">Your Profile</h5>
             </div>
             <div class="card-body">
-              {% if profile %}
+              {% if cv %}
+              <p>
+                <strong>Skills:</strong><br />
+                {% if cv.certifications %}
+                  {% for skill in cv.certifications.split(',') %}
+                  <span class="skill-tag">{{ skill.strip() }}</span>
+                  {% endfor %}
+                {% else %}
+                  <span class="text-muted">No skills listed</span>
+                {% endif %}
+              </p>
+              <p><strong>Education:</strong> {{ cv.education or 'Not specified' }}</p>
+              <p><strong>Experience:</strong> {{ cv.work_experience[:100] + '...' if cv.work_experience and cv.work_experience|length > 100 else (cv.work_experience or 'Not specified') }}</p>
+              <div class="mt-2">
+                <small class="text-muted"><i class="fas fa-sync-alt"></i> Skills synced from CV</small>
+              </div>
+              {% elif profile %}
               <p>
                 <strong>Skills:</strong><br />
                 {% if profile.skills %}
                   {% for skill in profile.skills.split(',') %}
-                  <span class="skill-tag">{{ skill }}</span>
+                  <span class="skill-tag">{{ skill.strip() }}</span>
                   {% endfor %}
                 {% else %}
-                  <span class="text-muted">No skills listed in profile</span>
+                  <span class="text-muted">No skills listed</span>
                 {% endif %}
               </p>
               <p><strong>Education:</strong> {{ profile.education or 'Not specified' }}</p>
               <p><strong>Experience:</strong> {{ profile.experience or 'Not specified' }}</p>
+              <div class="alert alert-warning mt-2 p-2">
+                <small><i class="fas fa-info-circle"></i> Create a CV to sync your skills automatically</small>
+              </div>
               {% else %}
-              <p>Complete your profile to get better recommendations</p>
+              <p>Create your CV to get better recommendations</p>
               {% endif %}
-              <a href="{{ url_for('student.profile') }}" class="btn btn-outline-primary btn-sm"
-                >Edit Profile</a
+              <a href="{{ url_for('cv.edit') if cv else url_for('cv.create') }}" class="btn btn-outline-success btn-sm"
+                >{% if cv %}Edit CV{% else %}Create CV{% endif %}</a
               >
             </div>
           </div>

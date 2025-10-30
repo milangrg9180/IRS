@@ -84,6 +84,18 @@
                     </div>
                     {% endif %}
 
+                    <!-- Skills -->
+                    {% if cv.certifications %}
+                    <div class="mb-4">
+                        <h3 class="text-primary border-bottom pb-2">Skills</h3>
+                        <div class="cv-section">
+                            {% for skill in cv.certifications.split(',') %}
+                            <span class="badge bg-primary me-2 mb-2">{{ skill.strip() }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
                     <!-- Education -->
                     {% if cv.education or cv.education_details %}
                     <div class="mb-4">
@@ -119,16 +131,6 @@
                         <h3 class="text-primary border-bottom pb-2">Projects</h3>
                         <div class="cv-section">
                             {{ cv.projects | replace('\n', '<br>') | safe }}
-                        </div>
-                    </div>
-                    {% endif %}
-
-                    <!-- Certifications & Skills -->
-                    {% if cv.certifications %}
-                    <div class="mb-4">
-                        <h3 class="text-primary border-bottom pb-2">Certifications & Skills</h3>
-                        <div class="cv-section">
-                            {{ cv.certifications | replace('\n', '<br>') | safe }}
                         </div>
                     </div>
                     {% endif %}

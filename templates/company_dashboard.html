@@ -32,10 +32,23 @@
               <strong>Required Skills:</strong> {{ internship['required_skills']
               }}
             </p>
+            <p class="text-muted mb-0">
+              <small><i class="far fa-calendar"></i> Posted: {{ internship['posted_at'] }}</small>
+            </p>
           </div>
           <div class="card-footer">
             <div class="d-flex justify-content-between">
-              <a href="#" class="btn btn-sm btn-outline-primary">View Details</a>
+              <button 
+                type="button"
+                class="btn btn-sm btn-outline-primary view-details" 
+                data-internship-id="{{ internship['id'] }}"
+                data-internship-title="{{ internship['title'] }}"
+                data-internship-description="{{ internship['description'] }}"
+                data-internship-skills="{{ internship['required_skills'] }}"
+                data-internship-posted="{{ internship['posted_at'] }}"
+              >
+                <i class="fas fa-eye me-1"></i>View Details
+              </button>
               <button 
                 type="button"
                 class="btn btn-sm btn-outline-danger delete-internship" 
@@ -195,6 +208,41 @@
   </div>
 </div>
 
+<!-- Internship Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="detailsModalLabel">
+          <i class="fas fa-briefcase me-2"></i><span id="detailsTitle"></span>
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <h6 class="text-primary"><i class="fas fa-align-left me-2"></i>Description</h6>
+          <p id="detailsDescription" class="ms-4"></p>
+        </div>
+        <div class="mb-3">
+          <h6 class="text-primary"><i class="fas fa-tools me-2"></i>Required Skills</h6>
+          <div id="detailsSkills" class="ms-4"></div>
+        </div>
+        <div class="mb-3">
+          <h6 class="text-primary"><i class="far fa-calendar-alt me-2"></i>Posted Date</h6>
+          <p id="detailsPosted" class="ms-4"></p>
+        </div>
+        <div class="mb-3">
+          <h6 class="text-primary"><i class="fas fa-users me-2"></i>Applications</h6>
+          <p id="detailsApplications" class="ms-4">Loading...</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Delete Confirmation Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
   <div class="modal-dialog">
@@ -232,6 +280,46 @@
     console.log("jQuery version:", $.fn.jquery);
     console.log("Bootstrap version:", typeof bootstrap !== 'undefined' ? 'loaded' : 'not loaded');
     
+    // View internship details
+    $(".view-details").click(function () {
+      const internshipId = $(this).data("internship-id");
+      const title = $(this).data("internship-title");
+      const description = $(this).data("internship-description");
+      const skills = $(this).data("internship-skills");
+      const posted = $(this).data("internship-posted");
+      
+      // Set modal content
+      $("#detailsTitle").text(title);
+      $("#detailsDescription").text(description);
+      $("#detailsPosted").text(posted);
+      
+      // Display skills as badges
+      const skillsArray = skills.split(',');
+      let skillsHtml = '';
+      skillsArray.forEach(function(skill) {
+        skillsHtml += `<span class="badge bg-secondary me-2 mb-2">${skill.trim()}</span>`;
+      });
+      $("#detailsSkills").html(skillsHtml);
+      
+      // Count applications for this internship
+      let appCount = 0;
+      {% if applications %}
+      const applications = {{ applications|tojson }};
+      if (applications[internshipId]) {
+        appCount = applications[internshipId].length;
+      }
+      {% endif %}
+      
+      $("#detailsApplications").html(`
+        <span class="badge bg-info">${appCount}</span> 
+        ${appCount === 1 ? 'application received' : 'applications received'}
+      `);
+      
+      // Show modal using Bootstrap 5
+      const detailsModal = new bootstrap.Modal(document.getElementById('detailsModal'));
+      detailsModal.show();
+    });
+    
     // Update application status
     $(".update-status").click(function () {
       const appId = $(this).data("app-id");
@@ -261,7 +349,10 @@
 
       $("#receiverId").val(studentId);
       $("#internshipId").val(internshipId);
-      $("#messageModal").modal("show");
+      
+      // Show modal using Bootstrap 5
+      const messageModal = new bootstrap.Modal(document.getElementById('messageModal'));
+      messageModal.show();
     });
 
     // Send message
@@ -274,14 +365,16 @@
         data: $(this).serialize(),
         success: function (response) {
           if (response.success) {
-            $("#messageModal").modal("hide");
-            alert("Message sent successfully!");
+            const messageModal = bootstrap.Modal.getInstance(document.getElementById('messageModal'));
+            messageModal.hide();
+            showStatusMessage("Message sent successfully!", "success");
+            $("#messageForm")[0].reset();
           } else {
-            alert("Error: " + response.message);
+            showStatusMessage("Error: " + response.message, "error");
           }
         },
         error: function () {
-          alert("An error occurred. Please try again.");
+          showStatusMessage("An error occurred. Please try again.", "error");
         },
       });
     });
@@ -299,7 +392,10 @@
       
       internshipToDelete = internshipId;
       $("#internshipTitle").text(internshipTitle);
-      $("#deleteModal").modal("show");
+      
+      // Show modal using Bootstrap 5
+      const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+      deleteModal.show();
     });
     
     $("#confirmDelete").click(function () {
@@ -322,7 +418,8 @@
           success: function (response) {
             console.log("Delete response:", response);
             if (response.success) {
-              $("#deleteModal").modal("hide");
+              const deleteModal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+              deleteModal.hide();
               showStatusMessage('Internship deleted successfully!', 'success');
               
               // Reload page after a short delay

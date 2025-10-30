@@ -83,24 +83,32 @@ def profile():
     conn = get_db()
     cursor = conn.cursor()
     
+    # Get student CV
+    cursor.execute("SELECT * FROM cvs WHERE user_id=?", (session['user_id'],))
+    cv = cursor.fetchone()
+    
     if request.method == 'POST':
-        skills = request.form['skills']
-        education = request.form['education']
-        experience = request.form['experience']
-        
-        try:
-            cursor.execute("UPDATE profiles SET skills=?, education=?, experience=? WHERE user_id=?", 
-                           (skills, education, experience, session['user_id']))
-            conn.commit()
-            flash('Profile updated successfully!', 'success')
-        except Exception as e:
-            flash(f'Error updating profile: {str(e)}', 'danger')
+        # Only allow manual profile updates if no CV exists
+        if not cv:
+            skills = request.form['skills']
+            education = request.form['education']
+            experience = request.form['experience']
+            
+            try:
+                cursor.execute("UPDATE profiles SET skills=?, education=?, experience=? WHERE user_id=?", 
+                               (skills, education, experience, session['user_id']))
+                conn.commit()
+                flash('Profile updated successfully!', 'success')
+            except Exception as e:
+                flash(f'Error updating profile: {str(e)}', 'danger')
+        else:
+            flash('Profile is synced with your CV. Please update your CV instead.', 'info')
         
         return redirect(url_for('student.profile'))
     
     cursor.execute("SELECT * FROM profiles WHERE user_id=?", (session['user_id'],))
     profile = cursor.fetchone()
-    return render_template('student_profile.html', profile=profile)
+    return render_template('student_profile.html', profile=profile, cv=cv)
 
 @student_bp.route('/apply/<int:internship_id>', methods=['POST'])
 def apply_internship(internship_id):

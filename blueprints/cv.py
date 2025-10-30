@@ -44,7 +44,7 @@ def create():
             education_details = request.form.get('education_details', '')
             work_experience = request.form.get('work_experience', '')
             projects = request.form.get('projects', '')
-            certifications = request.form.get('certifications', '')
+            certifications = request.form.get('certifications', '')  # This now contains skills
             languages = request.form.get('languages', '')
             languages_details = request.form.get('languages_details', '')
             interests = request.form.get('interests', '')
@@ -62,6 +62,13 @@ def create():
             ''', (session['user_id'], full_name, email, phone, address, linkedin_url,
                   github_url, objective, education, education_details, work_experience, projects,
                   certifications, languages, languages_details, interests))
+            
+            # Sync skills to profile (certifications field contains skills)
+            cursor.execute("SELECT * FROM profiles WHERE user_id=?", (session['user_id'],))
+            profile = cursor.fetchone()
+            if profile:
+                cursor.execute("UPDATE profiles SET skills=?, education=?, experience=? WHERE user_id=?", 
+                              (certifications, education, work_experience, session['user_id']))
             
             conn.commit()
             flash('CV created successfully!', 'success')
@@ -104,7 +111,7 @@ def edit():
             education_details = request.form.get('education_details', '')
             work_experience = request.form.get('work_experience', '')
             projects = request.form.get('projects', '')
-            certifications = request.form.get('certifications', '')
+            certifications = request.form.get('certifications', '')  # This now contains skills
             languages = request.form.get('languages', '')
             languages_details = request.form.get('languages_details', '')
             interests = request.form.get('interests', '')
@@ -123,6 +130,13 @@ def edit():
             ''', (full_name, email, phone, address, linkedin_url, github_url,
                   objective, education, education_details, work_experience, projects, certifications,
                   languages, languages_details, interests, session['user_id']))
+            
+            # Sync skills to profile (certifications field contains skills)
+            cursor.execute("SELECT * FROM profiles WHERE user_id=?", (session['user_id'],))
+            profile = cursor.fetchone()
+            if profile:
+                cursor.execute("UPDATE profiles SET skills=?, education=?, experience=? WHERE user_id=?", 
+                              (certifications, education, work_experience, session['user_id']))
             
             conn.commit()
             flash('CV updated successfully!', 'success')

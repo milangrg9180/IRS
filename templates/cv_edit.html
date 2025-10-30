@@ -65,6 +65,19 @@
                             <textarea class="form-control" id="objective" name="objective" rows="3" placeholder="Brief description of your career goals and what you bring to the table">{{ cv.objective or '' }}</textarea>
                         </div>
                         
+                        <!-- Skills -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary border-bottom pb-2 mt-4">Skills</h5>
+                            </div>
+                        </div>
+                        
+                        <div class="search-selection-field">
+                            <label for="skills-selection" class="form-label">Technical & Professional Skills</label>
+                            <div id="skills-selection" data-name="certifications"></div>
+                            <div class="form-text">Select your key technical and professional skills. These will be used for internship matching.</div>
+                        </div>
+                        
                         <!-- Education -->
                         <div class="row mb-4">
                             <div class="col-12">
@@ -105,19 +118,6 @@
                         <div class="mb-3">
                             <label for="projects" class="form-label">Notable Projects</label>
                             <textarea class="form-control" id="projects" name="projects" rows="4" placeholder="Describe your key projects, technologies used, and your role in each project">{{ cv.projects or '' }}</textarea>
-                        </div>
-                        
-                        <!-- Certifications -->
-                        <div class="row mb-4">
-                            <div class="col-12">
-                                <h5 class="text-primary border-bottom pb-2 mt-4">Certifications & Skills</h5>
-                            </div>
-                        </div>
-                        
-                        <div class="search-selection-field">
-                            <label for="skills-selection" class="form-label">Technical Skills and Certifications</label>
-                            <div id="skills-selection" data-name="certifications"></div>
-                            <div class="form-text">Search and select your technical skills. You can also type custom skills.</div>
                         </div>
                         
                         <!-- Languages -->
@@ -175,10 +175,10 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Populate existing data when editing
     {% if cv %}
-        // Set certifications/skills
+        // Set skills (from certifications field)
         {% if cv.certifications %}
-        const certificationsData = "{{ cv.certifications or '' }}".split(', ').filter(item => item.trim());
-        if (certificationsData.length > 0) {
+        const skillsData = "{{ cv.certifications or '' }}".split(', ').filter(item => item.trim());
+        if (skillsData.length > 0) {
             setTimeout(() => {
                 const skillsSelection = document.getElementById('skills-selection');
                 if (skillsSelection) {
