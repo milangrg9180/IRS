@@ -283,18 +283,6 @@
                             <p><strong>Match Score:</strong> {{ (rec.similarity * 100)|round(1) }}%</p>
                           </div>
                         </div>
-                        {% if rec.type == 'CV-based' and rec.skill_match is defined %}
-                        <div class="row mt-2">
-                          <div class="col-12">
-                            <small class="text-muted">
-                              <strong>Match Breakdown:</strong>
-                              Skills: {{ (rec.skill_match * 100)|round(1) }}% |
-                              Education: {{ (rec.education_bonus * 100)|round(1) }}% |
-                              Experience: {{ (rec.experience_bonus * 100)|round(1) }}%
-                            </small>
-                          </div>
-                        </div>
-                        {% endif %}
                         <div class="mt-3">
                           <a href="{{ url_for('main.internships') }}" class="btn btn-primary btn-sm me-2">
                             <i class="fas fa-external-link-alt"></i> View All Internships

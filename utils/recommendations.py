@@ -6,28 +6,23 @@ def get_recommendations(user_id):
     conn = get_db()
     cursor = conn.cursor()
     
-    # Content-based recommendations (enhanced with CV data)
+    # Content-based recommendations
     content_recs = content_based_recommendations(user_id, cursor)
-    
-    # CV-based recommendations
-    cv_recs = cv_based_recommendations(user_id, cursor)
     
     # Collaborative filtering recommendations
     collab_recs = collaborative_filtering(user_id, cursor)
     
     # Combine and deduplicate recommendations
     all_recs = {rec['id']: rec for rec in content_recs}
-    for rec in cv_recs:
-        if rec['id'] not in all_recs:
-            all_recs[rec['id']] = rec
-        else:
-            # If CV recommendation has higher similarity, use it
-            if rec['similarity'] > all_recs[rec['id']]['similarity']:
-                all_recs[rec['id']] = rec
     
+    # Add collaborative recommendations (keep higher similarity if duplicate)
     for rec in collab_recs:
         if rec['id'] not in all_recs:
             all_recs[rec['id']] = rec
+        else:
+            # If collaborative recommendation has higher similarity, use it
+            if rec['similarity'] > all_recs[rec['id']]['similarity']:
+                all_recs[rec['id']] = rec
     
     return list(all_recs.values())
 
