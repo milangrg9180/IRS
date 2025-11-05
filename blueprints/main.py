@@ -13,30 +13,30 @@ def home():
 def internships():
     """Browse all internships."""
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     search = request.args.get('search', '')
     if search:
-        cursor.execute('''
+        irs.execute('''
             SELECT internships.*, users.name as company_name 
             FROM internships 
             JOIN users ON internships.company_id = users.id 
             WHERE internships.title LIKE ? OR internships.description LIKE ?
         ''', (f'%{search}%', f'%{search}%'))
     else:
-        cursor.execute('''
+        irs.execute('''
             SELECT internships.*, users.name as company_name 
             FROM internships 
             JOIN users ON internships.company_id = users.id
         ''')
     
-    internships = cursor.fetchall()
+    internships = irs.fetchall()
     
     # Check if user has applied to each internship
     applied_internships = []
     if 'user_id' in session and session['role'] == 'student':
-        cursor.execute("SELECT internship_id FROM applications WHERE student_id=?", (session['user_id'],))
-        applied_internships = [row['internship_id'] for row in cursor.fetchall()]
+        irs.execute("SELECT internship_id FROM applications WHERE student_id=?", (session['user_id'],))
+        applied_internships = [row['internship_id'] for row in irs.fetchall()]
     
     return render_template('internships.html', internships=internships, 
                            applied_internships=applied_internships, search=search)

@@ -11,10 +11,10 @@ def test_sqlite_row_conversion():
     # Create a test database in memory with row_factory to return Row objects
     conn = sqlite3.connect(':memory:')
     conn.row_factory = sqlite3.Row  # This makes fetchone() return Row objects
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     # Create a test table
-    cursor.execute('''
+    irs.execute('''
         CREATE TABLE test_cvs (
             id INTEGER PRIMARY KEY,
             user_id INTEGER,
@@ -24,14 +24,14 @@ def test_sqlite_row_conversion():
     ''')
     
     # Insert test data
-    cursor.execute('''
+    irs.execute('''
         INSERT INTO test_cvs (user_id, full_name, updated_at)
         VALUES (1, 'Test User', '2024-01-15 14:30:25')
     ''')
     
     # Fetch data (this returns a sqlite3.Row object)
-    cursor.execute("SELECT * FROM test_cvs WHERE user_id=?", (1,))
-    cv_row = cursor.fetchone()
+    irs.execute("SELECT * FROM test_cvs WHERE user_id=?", (1,))
+    cv_row = irs.fetchone()
     
     print("Original sqlite3.Row:")
     print(f"Type: {type(cv_row)}")

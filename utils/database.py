@@ -5,10 +5,10 @@ from flask import current_app
 def init_db():
     """Initialize the database with all required tables and sample data."""
     with sqlite3.connect(current_app.config['DATABASE']) as conn:
-        cursor = conn.cursor()
+        irs = conn.cursor()
         
         # Create users table
-        cursor.execute('''
+        irs.execute('''
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             email TEXT UNIQUE NOT NULL,
@@ -20,7 +20,7 @@ def init_db():
         ''')
         
         # Create profiles table
-        cursor.execute('''
+        irs.execute('''
         CREATE TABLE IF NOT EXISTS profiles (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id INTEGER NOT NULL,
@@ -32,7 +32,7 @@ def init_db():
         ''')
         
         # Create internships table
-        cursor.execute('''
+        irs.execute('''
         CREATE TABLE IF NOT EXISTS internships (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             company_id INTEGER NOT NULL,
@@ -45,7 +45,7 @@ def init_db():
         ''')
         
         # Create applications table
-        cursor.execute('''
+        irs.execute('''
         CREATE TABLE IF NOT EXISTS applications (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             student_id INTEGER NOT NULL,
@@ -58,7 +58,7 @@ def init_db():
         ''')
         
         # Create messages table
-        cursor.execute('''
+        irs.execute('''
         CREATE TABLE IF NOT EXISTS messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             sender_id INTEGER NOT NULL,
@@ -73,7 +73,7 @@ def init_db():
         ''')
         
         # Create CVs table
-        cursor.execute('''
+        irs.execute('''
         CREATE TABLE IF NOT EXISTS cvs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id INTEGER NOT NULL,
@@ -100,12 +100,12 @@ def init_db():
         
         # Add new columns if they don't exist (for existing databases)
         try:
-            cursor.execute("ALTER TABLE cvs ADD COLUMN education_details TEXT")
+            irs.execute("ALTER TABLE cvs ADD COLUMN education_details TEXT")
         except:
             pass  # Column already exists
         
         try:
-            cursor.execute("ALTER TABLE cvs ADD COLUMN languages_details TEXT")
+            irs.execute("ALTER TABLE cvs ADD COLUMN languages_details TEXT")
         except:
             pass  # Column already exists
         

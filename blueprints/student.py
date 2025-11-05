@@ -21,15 +21,15 @@ def dashboard():
         return auth_check
     
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     # Get student profile
-    cursor.execute("SELECT * FROM profiles WHERE user_id=?", (session['user_id'],))
-    profile = cursor.fetchone()
+    irs.execute("SELECT * FROM profiles WHERE user_id=?", (session['user_id'],))
+    profile = irs.fetchone()
     
     # Get student CV
-    cursor.execute("SELECT * FROM cvs WHERE user_id=?", (session['user_id'],))
-    cv_row = cursor.fetchone()
+    irs.execute("SELECT * FROM cvs WHERE user_id=?", (session['user_id'],))
+    cv_row = irs.fetchone()
     
     # Convert sqlite3.Row to dict and handle datetime conversion
     cv = None
@@ -48,26 +48,26 @@ def dashboard():
     # Note: Skills are now managed through CV creation
     
     # Get applications
-    cursor.execute('''
+    irs.execute('''
         SELECT internships.title, applications.status, applications.applied_at 
         FROM applications 
         JOIN internships ON applications.internship_id = internships.id 
         WHERE student_id=?
     ''', (session['user_id'],))
-    applications = cursor.fetchall()
+    applications = irs.fetchall()
     
     # Get recommended internships
     recommendations = get_recommendations(session['user_id'])
     
     # Get messages
-    cursor.execute('''
+    irs.execute('''
         SELECT messages.content, messages.sent_at, users.name as sender_name, internships.title
         FROM messages
         JOIN users ON messages.sender_id = users.id
         JOIN internships ON messages.internship_id = internships.id
         WHERE messages.receiver_id=?
     ''', (session['user_id'],))
-    messages = cursor.fetchall()
+    messages = irs.fetchall()
     
     return render_template('student_dashboard.html', profile=profile, cv=cv, applications=applications, 
                            recommendations=recommendations, messages=messages)
@@ -81,11 +81,11 @@ def profile():
         return auth_check
     
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     # Get student CV
-    cursor.execute("SELECT * FROM cvs WHERE user_id=?", (session['user_id'],))
-    cv = cursor.fetchone()
+    irs.execute("SELECT * FROM cvs WHERE user_id=?", (session['user_id'],))
+    cv = irs.fetchone()
     
     if request.method == 'POST':
         # Only allow manual profile updates if no CV exists
@@ -95,7 +95,7 @@ def profile():
             experience = request.form['experience']
             
             try:
-                cursor.execute("UPDATE profiles SET skills=?, education=?, experience=? WHERE user_id=?", 
+                irs.execute("UPDATE profiles SET skills=?, education=?, experience=? WHERE user_id=?", 
                                (skills, education, experience, session['user_id']))
                 conn.commit()
                 flash('Profile updated successfully!', 'success')
@@ -106,8 +106,8 @@ def profile():
         
         return redirect(url_for('student.profile'))
     
-    cursor.execute("SELECT * FROM profiles WHERE user_id=?", (session['user_id'],))
-    profile = cursor.fetchone()
+    irs.execute("SELECT * FROM profiles WHERE user_id=?", (session['user_id'],))
+    profile = irs.fetchone()
     return render_template('student_profile.html', profile=profile, cv=cv)
 
 @student_bp.route('/apply/<int:internship_id>', methods=['POST'])
@@ -118,17 +118,17 @@ def apply_internship(internship_id):
         return auth_check
     
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     # Check if already applied
-    cursor.execute("SELECT * FROM applications WHERE student_id=? AND internship_id=?", 
+    irs.execute("SELECT * FROM applications WHERE student_id=? AND internship_id=?", 
                    (session['user_id'], internship_id))
-    if cursor.fetchone():
+    if irs.fetchone():
         flash('You have already applied to this internship', 'warning')
         return redirect(url_for('main.internships'))
     
     try:
-        cursor.execute("INSERT INTO applications (student_id, internship_id) VALUES (?, ?)", 
+        irs.execute("INSERT INTO applications (student_id, internship_id) VALUES (?, ?)", 
                        (session['user_id'], internship_id))
         conn.commit()
         flash('Application submitted successfully!', 'success')

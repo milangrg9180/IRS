@@ -19,25 +19,25 @@ def dashboard():
         return auth_check
     
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     # Get all users
-    cursor.execute("SELECT * FROM users")
-    users = cursor.fetchall()
+    irs.execute("SELECT * FROM users")
+    users = irs.fetchall()
     
     # Get all internships
-    cursor.execute("SELECT * FROM internships")
-    internships = cursor.fetchall()
+    irs.execute("SELECT * FROM internships")
+    internships = irs.fetchall()
     
     # Get system stats
-    cursor.execute("SELECT COUNT(*) as total_users FROM users")
-    total_users = cursor.fetchone()['total_users']
+    irs.execute("SELECT COUNT(*) as total_users FROM users")
+    total_users = irs.fetchone()['total_users']
     
-    cursor.execute("SELECT COUNT(*) as total_internships FROM internships")
-    total_internships = cursor.fetchone()['total_internships']
+    irs.execute("SELECT COUNT(*) as total_internships FROM internships")
+    total_internships = irs.fetchone()['total_internships']
     
-    cursor.execute("SELECT COUNT(*) as total_applications FROM applications")
-    total_applications = cursor.fetchone()['total_applications']
+    irs.execute("SELECT COUNT(*) as total_applications FROM applications")
+    total_applications = irs.fetchone()['total_applications']
     
     return render_template('admin_dashboard.html', users=users, internships=internships, 
                            total_users=total_users, total_internships=total_internships, 
@@ -51,19 +51,19 @@ def delete_user(user_id):
         return jsonify({'success': False, 'message': 'Unauthorized'}), 401
     
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     try:
         # Delete user and related data
-        cursor.execute("DELETE FROM users WHERE id=?", (user_id,))
+        irs.execute("DELETE FROM users WHERE id=?", (user_id,))
         
         # Also delete related profile, applications, messages
-        cursor.execute("DELETE FROM profiles WHERE user_id=?", (user_id,))
-        cursor.execute("DELETE FROM applications WHERE student_id=?", (user_id,))
-        cursor.execute("DELETE FROM messages WHERE sender_id=? OR receiver_id=?", (user_id, user_id))
+        irs.execute("DELETE FROM profiles WHERE user_id=?", (user_id,))
+        irs.execute("DELETE FROM applications WHERE student_id=?", (user_id,))
+        irs.execute("DELETE FROM messages WHERE sender_id=? OR receiver_id=?", (user_id, user_id))
         
         # If company, delete their internships
-        cursor.execute("DELETE FROM internships WHERE company_id=?", (user_id,))
+        irs.execute("DELETE FROM internships WHERE company_id=?", (user_id,))
         
         conn.commit()
         return jsonify({'success': True})
@@ -78,13 +78,13 @@ def delete_internship(internship_id):
         return jsonify({'success': False, 'message': 'Unauthorized'}), 401
     
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     try:
         # Delete internship and related applications/messages
-        cursor.execute("DELETE FROM internships WHERE id=?", (internship_id,))
-        cursor.execute("DELETE FROM applications WHERE internship_id=?", (internship_id,))
-        cursor.execute("DELETE FROM messages WHERE internship_id=?", (internship_id,))
+        irs.execute("DELETE FROM internships WHERE id=?", (internship_id,))
+        irs.execute("DELETE FROM applications WHERE internship_id=?", (internship_id,))
+        irs.execute("DELETE FROM messages WHERE internship_id=?", (internship_id,))
         conn.commit()
         return jsonify({'success': True})
     except Exception as e:

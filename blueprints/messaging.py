@@ -18,10 +18,10 @@ def send_message():
     
     from utils.database import get_db
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     try:
-        cursor.execute("INSERT INTO messages (sender_id, receiver_id, internship_id, content) VALUES (?, ?, ?, ?)",
+        irs.execute("INSERT INTO messages (sender_id, receiver_id, internship_id, content) VALUES (?, ?, ?, ?)",
                        (session['user_id'], receiver_id, internship_id, content))
         conn.commit()
         return jsonify({'success': True})

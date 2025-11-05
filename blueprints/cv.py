@@ -20,11 +20,11 @@ def create():
         return auth_check
     
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     # Check if CV already exists
-    cursor.execute("SELECT * FROM cvs WHERE user_id=?", (session['user_id'],))
-    existing_cv = cursor.fetchone()
+    irs.execute("SELECT * FROM cvs WHERE user_id=?", (session['user_id'],))
+    existing_cv = irs.fetchone()
     
     if existing_cv:
         flash('You already have a CV. You can edit it instead.', 'info')
@@ -54,7 +54,7 @@ def create():
                 return redirect(url_for('cv.create'))
             
             # Insert CV into database
-            cursor.execute('''
+            irs.execute('''
                 INSERT INTO cvs (user_id, full_name, email, phone, address, linkedin_url, 
                                github_url, objective, education, education_details, work_experience, projects, 
                                certifications, languages, languages_details, interests)
@@ -64,10 +64,10 @@ def create():
                   certifications, languages, languages_details, interests))
             
             # Sync skills to profile (certifications field contains skills)
-            cursor.execute("SELECT * FROM profiles WHERE user_id=?", (session['user_id'],))
-            profile = cursor.fetchone()
+            irs.execute("SELECT * FROM profiles WHERE user_id=?", (session['user_id'],))
+            profile = irs.fetchone()
             if profile:
-                cursor.execute("UPDATE profiles SET skills=?, education=?, experience=? WHERE user_id=?", 
+                irs.execute("UPDATE profiles SET skills=?, education=?, experience=? WHERE user_id=?", 
                               (certifications, education, work_experience, session['user_id']))
             
             conn.commit()
@@ -87,11 +87,11 @@ def edit():
         return auth_check
     
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     # Get existing CV
-    cursor.execute("SELECT * FROM cvs WHERE user_id=?", (session['user_id'],))
-    cv = cursor.fetchone()
+    irs.execute("SELECT * FROM cvs WHERE user_id=?", (session['user_id'],))
+    cv = irs.fetchone()
     
     if not cv:
         flash('No CV found. Please create one first.', 'info')
@@ -121,7 +121,7 @@ def edit():
                 return redirect(url_for('cv.edit'))
             
             # Update CV in database
-            cursor.execute('''
+            irs.execute('''
                 UPDATE cvs SET full_name=?, email=?, phone=?, address=?, linkedin_url=?, 
                              github_url=?, objective=?, education=?, education_details=?, work_experience=?, 
                              projects=?, certifications=?, languages=?, languages_details=?, interests=?, 
@@ -132,10 +132,10 @@ def edit():
                   languages, languages_details, interests, session['user_id']))
             
             # Sync skills to profile (certifications field contains skills)
-            cursor.execute("SELECT * FROM profiles WHERE user_id=?", (session['user_id'],))
-            profile = cursor.fetchone()
+            irs.execute("SELECT * FROM profiles WHERE user_id=?", (session['user_id'],))
+            profile = irs.fetchone()
             if profile:
-                cursor.execute("UPDATE profiles SET skills=?, education=?, experience=? WHERE user_id=?", 
+                irs.execute("UPDATE profiles SET skills=?, education=?, experience=? WHERE user_id=?", 
                               (certifications, education, work_experience, session['user_id']))
             
             conn.commit()
@@ -155,11 +155,11 @@ def view():
         return auth_check
     
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     # Get CV
-    cursor.execute("SELECT * FROM cvs WHERE user_id=?", (session['user_id'],))
-    cv = cursor.fetchone()
+    irs.execute("SELECT * FROM cvs WHERE user_id=?", (session['user_id'],))
+    cv = irs.fetchone()
     
     if not cv:
         flash('No CV found. Please create one first.', 'info')
@@ -185,10 +185,10 @@ def delete():
         return auth_check
     
     conn = get_db()
-    cursor = conn.cursor()
+    irs = conn.cursor()
     
     try:
-        cursor.execute("DELETE FROM cvs WHERE user_id=?", (session['user_id'],))
+        irs.execute("DELETE FROM cvs WHERE user_id=?", (session['user_id'],))
         conn.commit()
         flash('CV deleted successfully!', 'success')
         return redirect(url_for('cv.create'))
